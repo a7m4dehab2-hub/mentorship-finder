@@ -74,7 +74,7 @@ li {padding:9px 0;border-top:1px solid var(--line)}
 <summary id="whatsapp-action"></summary>
 <form id="whatsapp-form">
 <label for="whatsapp-url" data-copy="whatsappLabel"></label>
-<div class="actions"><input id="whatsapp-url" type="url" dir="ltr" maxlength="220" placeholder="https://chat.whatsapp.com/…" autocomplete="off" required><button data-copy="whatsappSave"></button></div>
+<div class="actions"><input id="whatsapp-url" type="text" inputmode="url" dir="ltr" maxlength="2048" placeholder="https://chat.whatsapp.com/…" autocomplete="off" required><button data-copy="whatsappSave"></button></div>
 </form>
 </details>
 <p id="whatsapp-status" role="status"></p>
@@ -142,7 +142,7 @@ const copy = {
     whatsappLabel:'رابط دعوة مجموعة واتساب', whatsappSave:'حفظ الرابط',
     whatsappSaved:'تم حفظ الرابط للمجموعة.',
     whatsappConflict:'تم تغيير الرابط أثناء التعديل. راجع الرابط الحالي قبل الحفظ مرة أخرى.',
-    invalid_invite:'أدخل رابط دعوة يبدأ بـ https://chat.whatsapp.com/.',
+    invalid_invite:'أدخل رابط دعوة من chat.whatsapp.com.',
     whatsappUnavailable:'تعذر حفظ الرابط. حاول مرة أخرى.',
     invalid_id:'أدخل رقم جلوس صحيحًا مكوّنًا من 8 أرقام.',
     unknown_id:'لم نجد رقم الجلوس في الكشوف المتاحة. تأكد من الرقم وحاول مرة أخرى.',
@@ -161,7 +161,7 @@ const copy = {
     whatsappLabel:'WhatsApp group invite link', whatsappSave:'Save link',
     whatsappSaved:'The invite was saved for your group.',
     whatsappConflict:'The invite changed while you were editing. Check the current link before saving again.',
-    invalid_invite:'Enter a group invite link starting with https://chat.whatsapp.com/.',
+    invalid_invite:'Enter a group invite link from chat.whatsapp.com.',
     whatsappUnavailable:'Could not save the invite. Please try again.',
     invalid_id:'Enter a valid 8-digit seat number.',
     unknown_id:'That seat number was not found. Check the number and try again.',
