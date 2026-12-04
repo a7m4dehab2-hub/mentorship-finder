@@ -40,6 +40,12 @@ button:disabled {opacity:.65;cursor:wait}
 .value {color:var(--ink);font-size:1.13rem;font-weight:bold}
 ul {list-style:none;padding:0;margin:0}
 li {padding:9px 0;border-top:1px solid var(--line)}
+#whatsapp {margin-bottom:12px}
+#whatsapp-join {display:inline-block;color:var(--green);font-weight:bold;margin-block-end:8px}
+#whatsapp-join[hidden] {display:none}
+#whatsapp-status:empty {display:none}
+#whatsapp-editor summary {cursor:pointer;font-weight:bold}
+#whatsapp-form {margin-top:12px}
 @media(max-width:500px){.grid{grid-template-columns:1fr}button{width:100%}}
 </style>
 </head>
@@ -61,6 +67,18 @@ li {padding:9px 0;border-top:1px solid var(--line)}
 <section class="card"><h2 data-copy="surgery">مسؤول الجراحة</h2><p class="value" id="surgery" dir="auto"></p><p id="surgery_detail" dir="auto" class="source-text"></p><p id="surgery_phone" dir="ltr"></p></section>
 <section class="card"><h2 data-copy="medicine">مسؤول الباطنة</h2><p class="value" id="medicine" dir="auto"></p><p id="medicine_detail" dir="auto" class="source-text"></p><p id="medicine_phone" dir="ltr"></p></section>
 </div>
+<section id="whatsapp" class="card" hidden>
+<h2 data-copy="whatsappHeading"></h2>
+<a id="whatsapp-join" target="_blank" rel="noopener noreferrer" data-copy="whatsappJoin" hidden></a>
+<details id="whatsapp-editor">
+<summary id="whatsapp-action"></summary>
+<form id="whatsapp-form">
+<label for="whatsapp-url" data-copy="whatsappLabel"></label>
+<div class="actions"><input id="whatsapp-url" type="url" dir="ltr" maxlength="220" placeholder="https://chat.whatsapp.com/…" autocomplete="off" required><button data-copy="whatsappSave"></button></div>
+</form>
+</details>
+<p id="whatsapp-status" role="status"></p>
+</section>
 <section class="card"><h2 id="peers-heading"></h2><ul id="peers"></ul><p id="empty-peers" hidden data-copy="empty">لا توجد أسماء زملاء مع نفس المرشد في الكشوف المتاحة لهذه الفرقة.</p></section>
 </section>
 </main>
@@ -119,6 +137,13 @@ const copy = {
     coordinator:'منسق الوحدة', mentor:'المرشد الأكاديمي', surgery:'مسؤول الجراحة', medicine:'مسؤول الباطنة',
     yearLabel:'الفرقة', missing:'غير مدرج', peers:'زملاء مع نفس المرشد',
     empty:'لا توجد أسماء زملاء مع نفس المرشد في الكشوف المتاحة لهذه الفرقة.',
+    whatsappHeading:'مجموعة واتساب', whatsappJoin:'الانضمام إلى مجموعة واتساب',
+    whatsappAdd:'إضافة رابط الدعوة', whatsappUpdate:'تحديث رابط الدعوة',
+    whatsappLabel:'رابط دعوة مجموعة واتساب', whatsappSave:'حفظ الرابط',
+    whatsappSaved:'تم حفظ الرابط للمجموعة.',
+    whatsappConflict:'تم تغيير الرابط أثناء التعديل. راجع الرابط الحالي قبل الحفظ مرة أخرى.',
+    invalid_invite:'أدخل رابط دعوة يبدأ بـ https://chat.whatsapp.com/.',
+    whatsappUnavailable:'تعذر حفظ الرابط. حاول مرة أخرى.',
     invalid_id:'أدخل رقم جلوس صحيحًا مكوّنًا من 8 أرقام.',
     unknown_id:'لم نجد رقم الجلوس في الكشوف المتاحة. تأكد من الرقم وحاول مرة أخرى.',
     too_many_requests:'تم إرسال طلبات كثيرة. انتظر دقيقة وحاول مرة أخرى.',
@@ -131,6 +156,13 @@ const copy = {
     coordinator:'Unit coordinator', mentor:'Academic mentor', surgery:'Surgery contact', medicine:'Internal Medicine contact',
     yearLabel:'Year', missing:'Not listed', peers:'Students with the same mentor',
     empty:'The available records list no other students in this year with the same mentor.',
+    whatsappHeading:'WhatsApp group', whatsappJoin:'Join WhatsApp group',
+    whatsappAdd:'Add invite link', whatsappUpdate:'Update invite link',
+    whatsappLabel:'WhatsApp group invite link', whatsappSave:'Save link',
+    whatsappSaved:'The invite was saved for your group.',
+    whatsappConflict:'The invite changed while you were editing. Check the current link before saving again.',
+    invalid_invite:'Enter a group invite link starting with https://chat.whatsapp.com/.',
+    whatsappUnavailable:'Could not save the invite. Please try again.',
     invalid_id:'Enter a valid 8-digit seat number.',
     unknown_id:'That seat number was not found. Check the number and try again.',
     too_many_requests:'Too many requests. Wait one minute and try again.',
@@ -141,6 +173,71 @@ let lang = 'ar';
 try { if (localStorage.getItem('mentorship-language') === 'en') lang = 'en'; } catch {}
 let current = null;
 let message = '';
+let whatsappMessage = '';
+const whatsappEditor = get('whatsapp-editor');
+const whatsappForm = get('whatsapp-form');
+const whatsappInput = get('whatsapp-url');
+const whatsappSave = whatsappForm.querySelector('button');
+
+function resetWhatsApp() {
+  whatsappMessage = '';
+  whatsappEditor.open = false;
+  whatsappForm.reset();
+  whatsappSave.disabled = false;
+  whatsappInput.readOnly = false;
+}
+
+function renderWhatsApp() {
+  const invite = current?.whatsapp;
+  get('whatsapp').hidden = !invite;
+  if (!invite) return;
+  const t = copy[lang];
+  const join = get('whatsapp-join');
+  join.hidden = !invite.url;
+  if (invite.url) join.href = invite.url;
+  else join.removeAttribute('href');
+  get('whatsapp-action').textContent = invite.url ? t.whatsappUpdate : t.whatsappAdd;
+  get('whatsapp-status').textContent = whatsappMessage ? t[whatsappMessage] : '';
+}
+
+whatsappForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const student = current;
+  if (!student?.whatsapp || whatsappSave.disabled) return;
+  whatsappSave.disabled = true;
+  whatsappInput.readOnly = true;
+  whatsappMessage = '';
+  renderWhatsApp();
+  try {
+    const response = await fetch(api + '/whatsapp', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({id: student.seat, url: whatsappInput.value.trim(), revision: student.whatsapp.revision})
+    });
+    const data = await response.json();
+    if (current !== student) return;
+    if (response.ok || response.status === 409) {
+      student.whatsapp = data;
+      if (response.ok) {
+        resetWhatsApp();
+        whatsappMessage = 'whatsappSaved';
+        get('whatsapp-action').focus();
+      } else {
+        whatsappMessage = 'whatsappConflict';
+      }
+    } else {
+      whatsappMessage = ['invalid_invite', 'too_many_requests'].includes(data.error) ? data.error : 'whatsappUnavailable';
+    }
+  } catch {
+    if (current === student) whatsappMessage = 'whatsappUnavailable';
+  } finally {
+    if (current === student) {
+      whatsappSave.disabled = false;
+      whatsappInput.readOnly = false;
+      renderWhatsApp();
+    }
+  }
+});
 let staff = {};
 fetch('./staff-details.json')
   .then(response => { if (response.ok) return response.json(); })
@@ -191,6 +288,7 @@ function renderResult() {
     return item;
   }));
   get('empty-peers').hidden = data.peers.length !== 0;
+  renderWhatsApp();
 }
 
 function renderLanguage() {
@@ -222,12 +320,14 @@ renderLanguage();
 input.addEventListener('input', () => {
   result.hidden = true;
   current = null;
+  resetWhatsApp();
   showMessage('');
 });
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   result.hidden = true;
   current = null;
+  resetWhatsApp();
   showMessage('');
   button.disabled = true;
   input.readOnly = true;
@@ -259,6 +359,3 @@ form.addEventListener('submit', async (event) => {
 </script>
 </body>
 </html>
-
-
-
