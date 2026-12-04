@@ -45,7 +45,11 @@ li {padding:9px 0;border-top:1px solid var(--line)}
 .whatsapp-heading h2 {margin:0}
 .whatsapp-logo {width:32px;height:32px;padding:6px;box-sizing:border-box;border-radius:50%;background:#087b43;color:white;flex:none}
 #whatsapp-editor {color:#153d27}
-#whatsapp-join {display:inline-block;color:var(--green);font-weight:bold;margin-block-end:8px}
+#whatsapp-join {display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:10px 18px;box-sizing:border-box;border-radius:12px;background:#087344;color:#fff;font-weight:700;text-decoration:none;margin-block:4px 12px;box-shadow:0 2px 5px #074b2630;transition:background-color .15s ease,box-shadow .15s ease}
+#whatsapp-join:hover {background:#065b36;box-shadow:0 4px 9px #074b2640}
+#whatsapp-join::after {content:"";width:15px;height:15px;flex:none;background:currentColor;mask:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5'/%3E%3C/svg%3E")}
+@media(max-width:500px){#whatsapp-join {width:100%}}
+@media(prefers-reduced-motion:reduce){#whatsapp-join {transition:none}}
 #whatsapp-join[hidden] {display:none}
 #whatsapp-status:empty {display:none}
 #whatsapp-editor summary {cursor:pointer;font-weight:bold}
