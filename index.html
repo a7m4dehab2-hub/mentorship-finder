@@ -71,7 +71,7 @@ li {padding:9px 0;border-top:1px solid var(--line)}
 <section id="result" aria-labelledby="student-name" hidden>
 <div class="card identity"><p id="department" dir="auto" class="source-text"></p><h2 id="student-name" dir="auto" class="source-text" tabindex="-1"></h2><p id="seat"></p></div>
 <div class="grid">
-<section class="card mentor"><h2 data-copy="mentor">المرشد الأكاديمي</h2><p class="value" id="mentor" dir="auto"></p><p id="detail" dir="auto" class="source-text"></p><p id="mentor_phone" dir="ltr"></p><div id="coordinator" class="coordinator" hidden><strong data-copy="coordinator">منسق الوحدة</strong><span id="coordinator-name" dir="auto"></span><a id="coordinator-phone" dir="ltr"></a></div></section>
+<section class="card mentor"><h2 data-copy="mentor">المرشد الأكاديمي</h2><p class="value" id="mentor" dir="auto"></p><p id="detail" dir="auto" class="source-text"></p><p id="mentor_phone" dir="ltr"></p><div id="coordinator" class="coordinator" hidden><strong data-copy="coordinator">منسق الوحدة</strong><span id="coordinator-name" dir="auto"></span><a id="coordinator-phone" dir="ltr"></a></div><div id="secretary" class="coordinator" hidden><strong data-copy="secretary">سكرتارية الوحدة</strong><span id="secretary-name" dir="auto"></span><a id="secretary-phone" dir="ltr"></a></div></section>
 <section class="card"><h2 data-copy="surgery">مسؤول الجراحة</h2><p class="value" id="surgery" dir="auto"></p><p id="surgery_detail" dir="auto" class="source-text"></p><p id="surgery_phone" dir="ltr"></p></section>
 <section class="card"><h2 data-copy="medicine">مسؤول الباطنة</h2><p class="value" id="medicine" dir="auto"></p><p id="medicine_detail" dir="auto" class="source-text"></p><p id="medicine_phone" dir="ltr"></p></section>
 </div>
@@ -145,7 +145,7 @@ const copy = {
     brand:'الإرشاد الأكاديمي', title:'دليل الإرشاد الأكاديمي', year:'العام الجامعي 2026–2027',
     intro:'اعرف مرشدك، ومسؤوليك في قسمي الجراحة والباطنة، وزملاءك مع نفس المرشد.',
     seatLabel:'رقم الجلوس', placeholder:'أدخل رقم الجلوس المكوّن من 8 أرقام', submit:'عرض مجموعتي',
-    coordinator:'منسق الوحدة', mentor:'المرشد الأكاديمي', surgery:'مسؤول الجراحة', medicine:'مسؤول الباطنة',
+    secretary:'سكرتارية الوحدة', coordinator:'منسق الوحدة', mentor:'المرشد الأكاديمي', surgery:'مسؤول الجراحة', medicine:'مسؤول الباطنة',
     yearLabel:'الفرقة', missing:'غير مدرج', peers:'زملاء مع نفس المرشد',
     empty:'لا توجد أسماء زملاء مع نفس المرشد في الكشوف المتاحة لهذه الفرقة.',
     whatsappHeading:'مجموعة واتساب', whatsappJoin:'الانضمام إلى مجموعة واتساب',
@@ -164,7 +164,7 @@ const copy = {
     brand:'Academic Mentorship', title:'Mentorship Finder', year:'Academic year 2026–2027',
     intro:'Find your academic mentor, Surgery and Internal Medicine contacts, and students assigned to the same mentor.',
     seatLabel:'Seat number', placeholder:'Enter your 8-digit seat number', submit:'Find my group',
-    coordinator:'Unit coordinator', mentor:'Academic mentor', surgery:'Surgery contact', medicine:'Internal Medicine contact',
+    secretary:'Unit secretary', coordinator:'Unit coordinator', mentor:'Academic mentor', surgery:'Surgery contact', medicine:'Internal Medicine contact',
     yearLabel:'Year', missing:'Not listed', peers:'Students with the same mentor',
     empty:'The available records list no other students in this year with the same mentor.',
     whatsappHeading:'WhatsApp group', whatsappJoin:'Join WhatsApp group',
@@ -276,6 +276,13 @@ function renderResult() {
     get(field + '_phone').textContent = data[field + '_phone'] || '';
   }
   get('detail').textContent = data.detail || '';
+  const secretary = data.secretary;
+  get('secretary').hidden = !secretary;
+  if (secretary) {
+    get('secretary-name').textContent = secretary.name;
+    get('secretary-phone').textContent = secretary.phone;
+    get('secretary-phone').href = 'tel:' + secretary.phone;
+  }
   const coordinator = coordinatorFor(data);
   get('coordinator').hidden = !coordinator;
   if (coordinator) {
